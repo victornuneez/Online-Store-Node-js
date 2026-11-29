@@ -4,10 +4,15 @@ block content
     .title 
         h1 Products
 
+    if !products.length
+        p No hay productos disponibles.
     .products-container 
         each product in products
             .product 
-                img(src=product.imgURL, alt=product.name)
+                if product.imgURL && product.imgURL !== '/uploads/default-fish.png'
+                    img(src=product.imgURL, alt=product.name)
+                else
+                    p Producto sin imagen
                 h3= product.name 
                 p Description: #{product.description}
                 p Price: $#{product.price}
