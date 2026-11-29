@@ -1,22 +1,19 @@
-doctype html 
+doctype html
 html(lang="es")
-    head 
+    head
         meta(charset="UTF-8")
-        title Admin
+        meta(name="viewport", content="width=device-width, initial-scale=1.0")
+        title Administración · Online Store
         link(rel="stylesheet", href="/css/style.css")
-    body 
-        //- Este menu aparecera en todas las paginas automaticamente
-        nav 
-            
-            form(action="/api/orders" method="GET" style="display: inline;")
-                button(type="submit") Orders
-            
-            form(action="/api/products" method="GET" style="display: inline;")
-                button(type="submit") Products
-            //- Formulario para cerrar sesion
-            form(action="/auth/logout" method="POST" style="display: inline;")
-                button(type="submit") Logout
-
-        div.container 
-            //- Aca es donde se pondra cada contenido de cada pagina
+    body
+        nav
+            .nav-inner
+                span.nav-brand Online Store / Admin
+                form(action="/api/orders" method="GET")
+                    button(type="submit") Pedidos
+                form(action="/api/products" method="GET")
+                    button(type="submit") Productos
+                form(action="/auth/logout" method="POST")
+                    button(type="submit") Salir
+        main.container
             block content
