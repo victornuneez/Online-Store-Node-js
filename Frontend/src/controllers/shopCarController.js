@@ -1,11 +1,15 @@
 import Product from "../models/productsCollection.js";
 import Order from "../models/ordersCollection.js";
 
+const validId = id => typeof id === "string" && /^[a-fA-F0-9]{24}$/.test(id);
+const validText = value => typeof value === "string" && value.trim().length > 0;
+
 const shopCart = async (req, res) => {
     try {
 
         // Extraemos el id del producto que viene del formulario
-        const { id } = req.body;
+        const { id } = req.body ?? {};
+        if (!validId(id)) return res.status(400).send("Producto invalido");
 
         // Usamos lean para devolver un objeto JS rapido para usar.
         const product = await Product.findById(id).lean();
@@ -13,6 +17,8 @@ const shopCart = async (req, res) => {
         if (!product) {
             return res.status(404).send('Producto no encontrado');    
         }
+
+        if (!product.is_active || product.stock < 1) return res.status(409).send('Producto no disponible');
 
         // Guardamos el producto en forma de lista para que el each de Pug funcione
         const productsInCart = [product];
@@ -29,13 +35,20 @@ const shopCart = async (req, res) => {
 const confirmOrder = async (req, res) => {
     try {
         // Extraemos los datos que vienen del formulario del carrito.
-        const { productId, buyer_name, email, address, payment_method } = req.body;
+        const { productId, buyer_name, email, address, payment_method } = req.body ?? {};
+        if (!validId(productId) || ![buyer_name, email, address, payment_method].every(validText)) {
+            return res.status(400).send("Datos del pedido invalidos");
+        }
 
         // Buscamos el producto en la DB, por seguridad para confirmar el precio y nombre del producto.
-        const productData = await Product.findById(productId).lean();
+        const productData = await Product.findOneAndUpdate(
+            { _id: productId, is_active: true, stock: { $gte: 1 } },
+            { $inc: { stock: -1 } },
+            { returnDocument: "before" }
+        ).lean();
 
         if (!productData) {
-            return res.status(404).send('El producto ya no esta disponible');
+            return res.status(409).send('El producto ya no esta disponible');
         }
 
         const itemInfo = { 
