@@ -154,9 +154,13 @@ Para crear el primer administrador, enviar una petición POST a http://localhost
 5. Consultar el pedido desde el panel y cambiar su estado.
 6. Verificar que un producto inactivo no pueda comprarse.
 
+## Despliegue en Render (demo)
+
+Se mantienen dos servicios Node.js gratuitos en Oregon: tienda (`Frontend/src`) y panel (`Backend/src`). Ambos utilizan la base independiente `store_demo` de Atlas. Los dos acceden a las colecciones compartidas; no hay una llamada HTTP entre servidores. El panel no publica credenciales administrativas. El catálogo puede inicializarse con tres productos ficticios al establecer `DEMO_SEED=true` en la tienda durante el primer despliegue; después, desactivar esa variable. No se restablece stock existente. El modo demo fija los datos del comprador, no permite pagos ni envíos y protege el registro administrativo mediante código privado. Los enlaces públicos se agregarán tras verificar el despliegue.
+
 ## Alcance y limitaciones
 
-Proyecto de aprendizaje local. El carrito admite una unidad de un producto por pedido; no integra cobros reales ni una pasarela de pago. La reserva de stock utiliza una actualización atómica del producto y una compensación si falla el guardado del pedido. No constituye una transacción atómica entre ambas colecciones: una interrupción del proceso o un fallo de la compensación puede dejar inconsistencias. No se garantiza preparación para producción.
+Proyecto académico con configuración para ejecución local y demostración pública. El carrito admite una unidad de un producto por pedido; no integra cobros reales ni una pasarela de pago. La reserva de stock utiliza una actualización atómica del producto y una compensación si falla el guardado del pedido. No constituye una transacción atómica entre ambas colecciones: una interrupción del proceso o un fallo de la compensación puede dejar inconsistencias. No se garantiza preparación para producción.
 
 ## Autor
 
