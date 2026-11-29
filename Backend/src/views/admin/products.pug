@@ -1,70 +1,48 @@
-extends layout 
-
+extends layout
 block content
-    
-    //- Condicional para capturar los errores, y lo visualicemos.
+    h1 Productos
     if error
-        p(style="color: red; font-weight: bold;") #{error}
-
+        p.error-message= error
     if demoVisitor
-        p Los productos iniciales están protegidos. Podés crear, editar y eliminar productos de prueba compartidos (máximo 20). No ingreses datos personales.
-
-    //- Definimos el formulario
-    form(action="/api/products" method="POST")
-
-        //- Campo para el nombre del Producto
-        div   
-            label(for="name") Name: 
-            input(type="text" id="name" name="name" required)
-
-        //- Campo para la descripcion del producto
-        div 
-            label(for="description") Description: 
-            input(type="text" id="description" name="description" required)
-        
-            //- Campo para el precio del producto
-        div 
-            label(for="price") Price: 
-            input(type="number" id="price" name="price" required)
-
-            //- Campo para el stock del producto
-        div 
-            label(for="stock") Stock: 
-            input(type="number" id="stock" name="stock" required)
-
-            //- Campo para la imagen del producto
-        div 
-            label(for="imgURL") imgURL: 
-            input(type="text" id="imgURL" name="imgURL" required=!demoVisitor value=demoVisitor ? "Sin imagen" : undefined readonly=demoVisitor)
-
-        //- Boton de enviar.
-        button(type="submit") Add Product
-
-
+        p.demo-notice Los productos iniciales están protegidos. Podés gestionar hasta 20 productos de prueba compartidos. No ingreses datos personales.
+    section.product-form
+        h2 Nuevo producto
+        form(action="/api/products" method="POST")
+            div
+                label(for="name") Nombre
+                input#name(type="text" name="name" required)
+            div
+                label(for="description") Descripción
+                input#description(type="text" name="description" required)
+            div
+                label(for="price") Precio ($)
+                input#price(type="number" name="price" min="0" step="0.01" required)
+            div
+                label(for="stock") Stock
+                input#stock(type="number" name="stock" min="0" required)
+            div
+                label(for="imgURL") Imagen
+                input#imgURL(type="text" name="imgURL" required=!demoVisitor value=demoVisitor ? "Sin imagen" : undefined readonly=demoVisitor)
+            button(type="submit") Agregar producto
+    h2 Inventario
     .products-container
         each product in products
-            .product
+            article.product
                 if product.imgURL && product.imgURL !== '/uploads/default-fish.png'
-                    img(src=product.imgURL, alt=product.name)
+                    img(src=product.imgURL, alt=product.name, loading="lazy")
                 else
-                    p Producto sin imagen
-                h3= product.name
-                p Description: #{product.description}
-                p Price: $#{product.price}
-                p Stock: #{product.stock} units
-                p Status: #{product.is_active ? 'Active' : 'Inactive'}
-
-                form(action=`/api/products/edit/${product._id}` method="GET" style="display:inline")
-                    button(type="submit" disabled=demoVisitor && !product.demoEditable) Edit
-
-                form(action=`/api/products/${product._id}?_method=DELETE`, method="POST" style="display:inline")
-                    button(type="submit" disabled=demoVisitor && !product.demoEditable) Delete
-
-                form(action=`/api/products/${product._id}/status?_method=PATCH`, method="POST" style="display:inline")
-                    button(type="submit" disabled=demoVisitor && !product.demoEditable)= product.is_active ? 'Inactive' : 'Active'
-
-    //- Creamos un contenedor para los botones de navegacion
-    div.navigation-admin 
-        //- Formulario sencillo para ir a ver los pedidos
-        form(action="/api/orders" method="GET")
-            button(type="submit") View Orders
+                    .image-placeholder Sin imagen
+                .product-body
+                    h3= product.name
+                    p.muted= product.description
+                    p.price $#{product.price}
+                    p.stock #{product.stock} unidades · #{product.is_active ? 'Activo' : 'Inactivo'}
+                    .product-actions
+                        form(action=`/api/products/edit/${product._id}` method="GET")
+                            button.secondary(type="submit" disabled=demoVisitor && !product.demoEditable) Editar
+                        form(action=`/api/products/${product._id}?_method=DELETE` method="POST")
+                            button.danger(type="submit" disabled=demoVisitor && !product.demoEditable) Eliminar
+                        form(action=`/api/products/${product._id}/status?_method=PATCH` method="POST")
+                            button.secondary(type="submit" disabled=demoVisitor && !product.demoEditable)= product.is_active ? 'Desactivar' : 'Activar'
+    .navigation-admin
+        a.button-link(href="/api/orders") Ver pedidos
