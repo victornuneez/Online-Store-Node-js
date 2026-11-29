@@ -13,8 +13,8 @@ dotenv.config();
 const app = express();
 
 // Ejecutamos la funcion que se conecta a la base de datos.
-connectDB();
-const PORT = process.env.PORT
+await connectDB();
+const PORT = process.env.PORT || 4000
 
 // Configuraciones de rutas para archivos estaticos(CSS, Imagenes)
 // Obtenemos la ruta completa del archivo actual y la convertimos en una ruta normal para utilizarla
