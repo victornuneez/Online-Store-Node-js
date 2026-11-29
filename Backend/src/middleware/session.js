@@ -7,6 +7,9 @@ import MongoStore from 'connect-mongo';
 
 const SESSION_KEY = process.env.SESSION_KEY;
 const DB_URI = process.env.DB_URI;
+if (!SESSION_KEY || !DB_URI || (process.env.NODE_ENV === 'production' && SESSION_KEY.length < 32)) {
+    throw new Error('Configurar DB_URI y SESSION_KEY privada de al menos 32 caracteres en producción');
+}
 
 
 const createSession = session({
@@ -25,7 +28,7 @@ const createSession = session({
     cookie: {
         httpOnly: true,          // El navegador no puede leer la cookie
         maxAge: 3600000,          // La sesion dura 1 hora
-        secure: false,             // en modo de desarollo permite que la cookie viaje por HTTP
+        secure: process.env.NODE_ENV === 'production', // HTTPS en producción; HTTP en desarrollo
         sameSite: 'lax'           // Bloquea el envio de la cookie si una web externa intenta hacer una peticion
                                     // (POST, DELETE, PUT)
     }

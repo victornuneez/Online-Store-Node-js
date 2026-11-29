@@ -18,16 +18,16 @@ block content
             input(type="hidden", name="productId", value=products[0]._id)
 
             p Full Name: 
-            input(type="text", name="buyer_name", placeholder="Your Name", required=true)
+            input(type="text", name="buyer_name", placeholder="Your Name", required=true, value=demoMode ? "Cliente Demo" : undefined, readonly=demoMode)
 
             p Email: 
-            input(type="email", name="email", placeholder="example@gmail.com", required=true)
+            input(type="email", name="email", placeholder="example@gmail.com", required=true, value=demoMode ? "cliente@example.com" : undefined, readonly=demoMode)
 
             p Address: 
-            textarea(name="address", placeholder="Calle Avd. Sacramento 123", required=true)
+            textarea(name="address", placeholder="Dirección", required=true, readonly=demoMode)= demoMode ? "Direccion ficticia" : ""
 
             p Payment Method : 
-            input(type="text", name="payment_method", placeholder="Solo efectivo", required=true)
+            input(type="text", name="payment_method", placeholder="Solo efectivo", required=true, value=demoMode ? "Simulado" : undefined, readonly=demoMode)
             
             br
             br

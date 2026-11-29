@@ -1,4 +1,5 @@
-import dotenv from 'dotenv';
+import 'dotenv/config';
+import mongoose from 'mongoose';
 import express from 'express';
 import productRoutes from './routes/productsRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
@@ -11,11 +12,21 @@ import path from 'path'; // herramienta para manejar rutas de archivos sin impor
 import morgan from 'morgan'; // logs de peticiones
 
 
-dotenv.config();
 const PORT = process.env.PORT || 3000
 
 const app = express();
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
+app.locals.demoMode = process.env.DEMO_MODE === 'true';
 await connectDB();
+
+// Estado del servidor y la conexión, sin exponer información privada.
+app.get('/health', (_req, res) => {
+    const connected = mongoose.connection.readyState === 1;
+    res.status(connected ? 200 : 503).json({ status: connected ? 'ok' : 'unavailable' });
+});
+
+app.get('/', (_req, res) => res.redirect('/auth/login'));
+
 
 // Obtenemos la ruta absoluta de la carpeta donde esta server, sirve para que el servidor pueda acceder a los demas archivos
 const __filename = fileURLToPath(import.meta.url);
@@ -49,6 +60,6 @@ app.use('/auth', adminRoutes);
 app.use('/api/orders', orderRoutes);
 
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server run on http://localhost:${PORT}`)
 })
