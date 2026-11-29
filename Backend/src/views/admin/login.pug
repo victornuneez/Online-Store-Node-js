@@ -1,21 +1,21 @@
-extends layout 
-
-block content 
-    section.login-container 
-        .login-box 
-            h2 Login
+extends layout
+block content
+    section.login-container
+        .login-box
+            h1 Iniciar sesión
+            p.muted Panel administrativo
             if demoMode
-                p Demo académica. Cuenta pública de prueba, con permisos limitados.
-                p Email: #{demoAccount.email}
-                p Password: #{demoAccount.password}
-                p No ingreses credenciales reales.
+                .demo-notice
+                    p Cuenta pública de prueba, con permisos limitados.
+                    p Email: #{demoAccount.email}
+                    p Contraseña: #{demoAccount.password}
             if error
-                p= error
+                p.error-message= error
             form(action="/auth/login" method="POST")
-                div 
-                    label(for="email") Email: 
-                    input(type="email" id="email" name="email" placeholder="Escribe tu email" value=demoMode ? demoAccount.email : undefined required)
-                div 
-                    label(for="password") Password: 
-                    input(type="password" id="password" name="password" placeholder="Escribe tu contrasenha" value=demoMode ? demoAccount.password : undefined required)
-                button(type="submit") Login
+                div
+                    label(for="email") Correo
+                    input#email(type="email" name="email" value=demoMode ? demoAccount.email : undefined required)
+                div
+                    label(for="password") Contraseña
+                    input#password(type="password" name="password" value=demoMode ? demoAccount.password : undefined required)
+                button(type="submit") Ingresar
