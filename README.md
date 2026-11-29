@@ -1,55 +1,117 @@
 # Online Store Node.js
 
-Aplicación de aprendizaje full-stack con dos servidores Node.js: un panel administrativo y una tienda renderizada en el servidor con Pug. El proyecto practica Express, MongoDB/Mongoose, sesiones, autenticación administrativa y Docker.
+Proyecto académico full-stack que simula una tienda online con catálogo, compra de un producto por pedido y panel administrativo. Utiliza dos servidores Express con vistas Pug y una base de datos MongoDB compartida.
+
+## Funcionalidades
+
+- Tienda: consultar productos activos, preparar una compra y registrar pedidos con los datos del comprador.
+- Inventario: comprobar y descontar una unidad disponible al confirmar el pedido.
+- Administración: registrar e iniciar sesión como administrador, crear, editar, activar, desactivar y eliminar productos.
+- Pedidos: consultar compras y actualizar su estado (new, preparing, on_the_way, delivered).
+- Sesiones administrativas persistidas en MongoDB.
+
+## Arquitectura
+
+```mermaid
+flowchart TD
+    C[Comprador] --> F[Tienda Express y Pug :4000]
+    A[Administrador] --> B[Panel Express y Pug :3000]
+    F --> M[(MongoDB compartido)]
+    B --> M
+```
+
+Los dos servidores acceden directamente a las mismas colecciones de productos y pedidos. Los pedidos conservan el nombre y precio del producto al momento de la compra.
+
+## Tecnologías
+
+| Tecnología | Responsabilidad |
+| --- | --- |
+| Node.js 24 | Entorno de ejecución recomendado, utilizado en Docker |
+| Express | Rutas y controladores |
+| Pug y CSS | Renderizado de vistas del servidor |
+| MongoDB y Mongoose | Persistencia y modelos |
+| express-session y connect-mongo | Sesiones administrativas |
+| bcrypt | Hash de contraseñas |
+| method-override | Métodos HTTP desde formularios |
+| Morgan | Registro de peticiones |
+| Docker Compose | Ejecución de ambos servidores |
 
 ## Estructura
 
 ```text
-Backend/src/     Panel administrativo, productos, pedidos y sesiones
-Frontend/src/    Catálogo y carrito de la tienda
-docker-compose.yml
-.env.example
+Online-Store-Node-js/
+├── Backend/src/
+│   ├── controller/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── views/admin/
+│   ├── public/
+│   ├── config.js
+│   ├── server.js
+│   └── package.json
+├── Frontend/src/
+│   ├── controllers/
+│   ├── models/
+│   ├── routes/
+│   ├── views/
+│   ├── public/
+│   ├── config.js
+│   ├── server.js
+│   └── package.json
+├── docker-compose.yml
+├── .env.example
+└── README.md
 ```
 
-## Tecnologías
+## Ejecución con Docker Compose
 
-- Node.js y Express
-- Pug
-- MongoDB y Mongoose
-- `express-session` y `connect-mongo`
-- `bcrypt`, `method-override`, Morgan y CORS
-- Docker y Docker Compose
+Requiere Docker y una instancia MongoDB accesible desde ambos contenedores. Compose no crea un servidor MongoDB.
 
-## Variables de entorno
+```bash
+git clone https://github.com/victornuneez/Online-Store-Node-js.git
+cd Online-Store-Node-js
+```
 
-Crea `.env` a partir de `.env.example`:
+Copiar `.env.example` a `.env` en la raíz y completar:
 
 ```env
 PORT_BACKEND=3000
 PORT_FRONTEND=4000
 DB_URI=tu_uri_de_mongodb
-ADMIN_CODE=tu_codigo_local
-SALT=tu_valor_local
-SESSION_KEY=tu_clave_de_sesion
+ADMIN_CODE=tu_codigo_privado
+SALT=12
+SESSION_KEY=tu_clave_aleatoria_privada
 ```
 
-Reemplaza los placeholders.
-
-## Ejecución con Docker Compose
-
-Requiere Docker y una instancia MongoDB accesible mediante `DB_URI`.
+Usar la misma base MongoDB para ambos servidores. Dentro de Docker, localhost apunta al propio contenedor; utilizar una dirección MongoDB accesible desde la red de los contenedores. No publicar las claves.
 
 ```bash
-git clone https://github.com/victornuneez/Online-Store-Node-js.git
-cd Online-Store-Node-js
-cp .env.example .env
-# editar .env
- docker compose up --build
+docker compose up --build
 ```
 
-El backend se publica en `http://localhost:3000` y el frontend en `http://localhost:4000`, según el compose. El compose no crea un contenedor MongoDB.
-
 ## Ejecución sin Docker
+
+Requiere Node.js 24 y MongoDB en funcionamiento.
+
+Crear `Backend/src/.env`:
+
+```env
+PORT=3000
+DB_URI=mongodb://127.0.0.1:27017/online_store
+ADMIN_CODE=tu_codigo_privado
+SALT=12
+SESSION_KEY=tu_clave_aleatoria_privada
+```
+
+Crear `Frontend/src/.env`:
+
+```env
+PORT=4000
+DB_URI=mongodb://127.0.0.1:27017/online_store
+```
+
+En terminales separadas, desde la raíz del repositorio:
 
 ```bash
 cd Backend/src
@@ -57,19 +119,44 @@ npm install
 npm run dev
 ```
 
-En otra terminal:
-
 ```bash
 cd Frontend/src
 npm install
 npm run dev
 ```
 
-Ambos procesos requieren las variables de entorno y una base MongoDB disponible.
+## Acceso y rutas
+
+| Método | Ruta | Función |
+| --- | --- | --- |
+| GET | http://localhost:4000/products | Catálogo |
+| POST | /shop-car | Preparar compra |
+| POST | /confirm-order | Registrar pedido |
+| GET | http://localhost:3000/auth/login | Inicio de sesión administrativo |
+| POST | /auth/register | Registrar usuario con código administrativo |
+| POST | /auth/login | Iniciar sesión |
+| POST | /auth/logout | Cerrar sesión |
+| GET / POST | /api/products | Listar o crear productos |
+| GET | /api/products/edit/:id | Formulario de edición |
+| PUT / DELETE | /api/products/:id | Actualizar o eliminar producto |
+| PATCH | /api/products/:id/status | Activar o desactivar producto |
+| GET | /api/orders | Consultar pedidos |
+| PUT | /api/orders/:id/status | Actualizar estado |
+
+Para crear el primer administrador, enviar una petición POST a http://localhost:3000/auth/register con JSON que contenga `username`, `email`, `password` y `code` (el valor privado de ADMIN_CODE). Luego ingresar desde la pantalla de login.
+
+## Comprobaciones manuales
+
+1. Registrar un administrador e iniciar sesión.
+2. Crear un producto con stock de una unidad y comprobar que aparece en la tienda.
+3. Confirmar una compra con datos ficticios y verificar que el stock baja a cero.
+4. Intentar otra compra del mismo producto y comprobar que se rechaza.
+5. Consultar el pedido desde el panel y cambiar su estado.
+6. Verificar que un producto inactivo no pueda comprarse.
 
 ## Alcance y limitaciones
 
-Es un proyecto de aprendizaje. La cobertura, seguridad y preparación para producción no fueron auditadas. La configuración depende de una base MongoDB externa.
+Proyecto de aprendizaje local. El carrito admite una unidad de un producto por pedido; no integra cobros reales ni una pasarela de pago. La reserva de stock utiliza una actualización atómica del producto y una compensación si falla el guardado del pedido. No constituye una transacción atómica entre ambas colecciones: una interrupción del proceso o un fallo de la compensación puede dejar inconsistencias. No se garantiza preparación para producción.
 
 ## Autor
 
