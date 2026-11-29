@@ -1,12 +1,18 @@
 import Admin from '../models/adminCollection.js';
 import bcrypt from 'bcrypt';
 
-const ADMIN_CODE = process.env.ADMIN_CODE;
-const SALT = process.env.SALT;
 
 const register = async (req, res) => {
     try {
-        const { username, email, password, code } = req.body;
+        const { username, email, password, code } = req.body ?? {};
+        const ADMIN_CODE = process.env.ADMIN_CODE;
+        const SALT = Number(process.env.SALT);
+        if (!ADMIN_CODE || !Number.isInteger(SALT) || SALT < 4 || SALT > 31) {
+            return res.status(500).json({ message: 'Configuracion de registro invalida' });
+        }
+        if (![username, email, password].every(value => typeof value === 'string' && value.trim())) {
+            return res.status(400).json({ message: 'Datos de registro requeridos' });
+        }
 
         // Por defecto el role es user
         let role = 'user';
@@ -22,22 +28,26 @@ const register = async (req, res) => {
             role = 'admin'
         }
 
-        const passwordHashed = await bcrypt.hash(password, Number(SALT));
+        const passwordHashed = await bcrypt.hash(password, SALT);
         const newAdmin = new Admin({ username, email, password : passwordHashed, role });
 
         const savedAdmin = await newAdmin.save();
-        res.status(201).json({ message: "Te registraste correctamente", admin: savedAdmin });
+        res.status(201).json({ message: "Te registraste correctamente", admin: { _id: savedAdmin._id, username: savedAdmin.username, email: savedAdmin.email, role: savedAdmin.role } });
 
     } catch (error) {
         console.error(error);
-        res.status(500).json({ message: "Error al registrar", error: error.message });
+        if (error.code === 11000) return res.status(409).json({ message: "Usuario o email ya registrado" });
+        res.status(500).json({ message: "Error al registrar" });
     }
 }; 
 
 
 const login = async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const { email, password } = req.body ?? {};
+        if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
+            return res.status(400).render('admin/login', { error: 'Datos invalidos' });
+        }
         const user = await Admin.findOne({ email : email })
 
         if(!user) {
@@ -51,12 +61,16 @@ const login = async (req, res) => {
         }
 
         // Guardamos el ID y el ROLE en la sesion, una vez que se logueo el usuario
-        req.session.adminId = user._id;
-        req.session.role = user.role;
-
-
-        // Si inicio correctamente la sesion lo enviamos a ver los pedidos
-        res.redirect('/api/orders');
+        if (user.role !== 'admin') return res.status(403).render('admin/login', { error: 'No tenes permisos de administrador' });
+        req.session.regenerate(error => {
+            if (error) return res.status(500).render('admin/login', { error: 'Error al iniciar sesion' });
+            req.session.adminId = user._id;
+            req.session.role = user.role;
+            req.session.save(error => {
+                if (error) return res.status(500).render('admin/login', { error: 'Error al guardar sesion' });
+                res.redirect('/api/orders');
+            });
+        });
         
     } catch (error) {
         res.status(500).render('admin/login', { error: error.message });
