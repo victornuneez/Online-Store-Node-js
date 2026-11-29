@@ -3,7 +3,11 @@ extends layout
 block content 
     section.login-container 
         .login-box 
-            h2 Login 
+            h2 Login
+            if demoMode
+                p Demo académica. Acceso administrativo reservado. No usar credenciales reales.
+            if error
+                p= error
             form(action="/auth/login" method="POST")
                 div 
                     label(for="email") Email: 
