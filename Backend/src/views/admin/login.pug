@@ -5,14 +5,17 @@ block content
         .login-box 
             h2 Login
             if demoMode
-                p Demo académica. Acceso administrativo reservado. No usar credenciales reales.
+                p Demo académica. Cuenta pública de prueba, con permisos limitados.
+                p Email: #{demoAccount.email}
+                p Password: #{demoAccount.password}
+                p No ingreses credenciales reales.
             if error
                 p= error
             form(action="/auth/login" method="POST")
                 div 
                     label(for="email") Email: 
-                    input(type="email" id="email" name="email" placeholder="Escribe tu email" required)
+                    input(type="email" id="email" name="email" placeholder="Escribe tu email" value=demoMode ? demoAccount.email : undefined required)
                 div 
                     label(for="password") Password: 
-                    input(type="password" id="password" name="password" placeholder="Escribe tu contrasenha" required)
+                    input(type="password" id="password" name="password" placeholder="Escribe tu contrasenha" value=demoMode ? demoAccount.password : undefined required)
                 button(type="submit") Login
