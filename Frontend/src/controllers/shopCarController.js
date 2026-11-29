@@ -40,6 +40,10 @@ const confirmOrder = async (req, res) => {
             return res.status(400).send("Datos del pedido invalidos");
         }
 
+        if (process.env.DEMO_MODE === 'true' && (buyer_name !== 'Cliente Demo' || email !== 'cliente@example.com' || address !== 'Direccion ficticia' || payment_method !== 'Simulado')) {
+            return res.status(400).send('La demo solo acepta los datos ficticios predefinidos. No se realizan cobros ni envíos.');
+        }
+
         // Buscamos el producto en la DB, por seguridad para confirmar el precio y nombre del producto.
         const productData = await Product.findOneAndUpdate(
             { _id: productId, is_active: true, stock: { $gte: 1 } },
