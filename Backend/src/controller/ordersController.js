@@ -1,10 +1,12 @@
 
 import Order from '../models/ordersCollection.js';
+import { isDemoAdmin } from '../demo-account.js';
+const demoOrderFilter = { buyer_name: 'Cliente Demo', email: 'cliente@example.com', address: 'Direccion ficticia', payment_method: 'Simulado' };
 
 const getOrders = async (req, res) => {
     try {
         // Usamos sort con CreatedAt -1 para que los pedidos nuevos esten arriba.
-        const orders = await Order.find().sort({ createdAt: -1 });
+        const orders = await Order.find(isDemoAdmin(req) ? demoOrderFilter : {}).sort({ createdAt: -1 }).limit(isDemoAdmin(req) ? 100 : 0);
 
         // Renderizamos el dashboard y le pasamos los datos
         res.render('admin/dashboard', { orders: orders });
@@ -24,7 +26,7 @@ const updateOrderStatus = async (req, res) => {
         }
 
         // Actualizamos el estado en la base de datos.
-        const order = await Order.findByIdAndUpdate(id, { status: status }, { runValidators: true });
+        const order = await Order.findOneAndUpdate(isDemoAdmin(req) ? { _id: id, ...demoOrderFilter } : { _id: id }, { status: status }, { runValidators: true });
         if (!order) return res.status(404).send('Pedido no encontrado');
 
         // Redirigimos al panel para que se vean los cambios.
