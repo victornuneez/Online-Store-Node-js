@@ -1,5 +1,6 @@
 import Admin from '../models/adminCollection.js';
 import bcrypt from 'bcrypt';
+import { demoAccount, demoEnabled } from '../demo-account.js';
 
 
 const register = async (req, res) => {
@@ -12,6 +13,10 @@ const register = async (req, res) => {
         }
         if (![username, email, password].every(value => typeof value === 'string' && value.trim())) {
             return res.status(400).json({ message: 'Datos de registro requeridos' });
+        }
+
+        if (username.trim().toLowerCase() === demoAccount.username || email.trim().toLowerCase() === demoAccount.email) {
+            return res.status(403).json({ message: 'Identidad reservada para la demo' });
         }
 
         if (process.env.DEMO_MODE === 'true' && (typeof code !== 'string' || code !== ADMIN_CODE || !/^[a-z0-9._+-]+@example\.com$/i.test(email) || username.length > 60 || email.length > 120 || password.length < 6 || Buffer.byteLength(password, 'utf8') > 72)) {
@@ -65,7 +70,7 @@ const login = async (req, res) => {
         }
 
         // Guardamos el ID y el ROLE en la sesion, una vez que se logueo el usuario
-        if (user.role !== 'admin') return res.status(403).render('admin/login', { error: 'No tenes permisos de administrador' });
+        if (user.role !== 'admin' && !(user.role === demoAccount.role && user.email === demoAccount.email && demoEnabled())) return res.status(403).render('admin/login', { error: 'No tenes permisos de administrador' });
         req.session.regenerate(error => {
             if (error) return res.status(500).render('admin/login', { error: 'Error al iniciar sesion' });
             req.session.adminId = user._id;
