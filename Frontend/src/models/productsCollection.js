@@ -9,6 +9,7 @@ const productSchema = new mongoose.Schema({
     price: { type: Number, required: true, min: 0 },
     stock: { type: Number, required: true, min: 0, default: 0 },
     imgURL: { type: String, default: '/uploads/default-fish.png'},
+    demoEditable: { type: Boolean, default: false },
     is_active: {type: Boolean, default: true }
 }, {
     timestamps: true,

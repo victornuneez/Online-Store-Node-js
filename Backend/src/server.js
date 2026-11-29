@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import mongoose from 'mongoose';
+import { seedDemoAdmin, demoAccount } from './demo-account.js';
 import express from 'express';
 import productRoutes from './routes/productsRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
@@ -18,6 +19,10 @@ const app = express();
 if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
 app.locals.demoMode = process.env.DEMO_MODE === 'true';
 await connectDB();
+if (app.locals.demoMode) {
+    await seedDemoAdmin();
+    app.locals.demoAccount = demoAccount;
+}
 
 // Estado del servidor y la conexión, sin exponer información privada.
 app.get('/health', (_req, res) => {

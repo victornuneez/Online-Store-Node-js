@@ -1,39 +1,28 @@
-extends layout 
-block content 
-    h1 Shopping Car     
-    //-Verificamos si hay productos
-    if products && products.length > 0
-        ul 
-            //- Recorremos los productos
-            each product in products 
-                li 
-                    | Product: #{product.name} - Price: $#{product.price}
-
-        h3 Total: $#{total}
-        hr 
-
-        form(action="/confirm-order", method="POST")
-            //- Campo oculto, enviamos el ID del  producto para saber que producto se esta comprando.
-            //- Usamos products para obtener el id, ya que es una lista de un solo elemnto.
-            input(type="hidden", name="productId", value=products[0]._id)
-
-            p Full Name: 
-            input(type="text", name="buyer_name", placeholder="Your Name", required=true, value=demoMode ? "Cliente Demo" : undefined, readonly=demoMode)
-
-            p Email: 
-            input(type="email", name="email", placeholder="example@gmail.com", required=true, value=demoMode ? "cliente@example.com" : undefined, readonly=demoMode)
-
-            p Address: 
-            textarea(name="address", placeholder="Dirección", required=true, readonly=demoMode)= demoMode ? "Direccion ficticia" : ""
-
-            p Payment Method : 
-            input(type="text", name="payment_method", placeholder="Solo efectivo", required=true, value=demoMode ? "Simulado" : undefined, readonly=demoMode)
-            
-            br
-            br
-            button(type="submit") Confirm Order 
-
-    else 
-        //- Si no hay nada el carrito esta vacio
-        p Empty Shopping Car 
-        a(href="/") Back to store
+extends layout
+block content
+    section.checkout
+        h1 Tu pedido
+        if products && products.length > 0
+            .order-summary
+                ul
+                    each product in products
+                        li #{product.name} · $#{product.price}
+                h3 Total: $#{total}
+            form(action="/confirm-order", method="POST")
+                input(type="hidden", name="productId", value=products[0]._id)
+                .field
+                    label(for="buyer_name") Nombre
+                    input#buyer_name(type="text", name="buyer_name", required=true, value=demoMode ? "Cliente Demo" : undefined, readonly=demoMode)
+                .field
+                    label(for="email") Correo
+                    input#email(type="email", name="email", required=true, value=demoMode ? "cliente@example.com" : undefined, readonly=demoMode)
+                .field
+                    label(for="address") Dirección
+                    textarea#address(name="address", required=true, readonly=demoMode)= demoMode ? "Direccion ficticia" : ""
+                .field
+                    label(for="payment_method") Método de pago
+                    input#payment_method(type="text", name="payment_method", required=true, value=demoMode ? "Simulado" : undefined, readonly=demoMode)
+                button(type="submit") Confirmar pedido
+        else
+            p El carrito está vacío.
+        a.back-link(href="/products") Volver al catálogo

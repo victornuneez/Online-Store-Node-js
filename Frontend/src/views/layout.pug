@@ -1,11 +1,17 @@
-doctype html 
+doctype html
 html(lang="es")
-    head 
+    head
         meta(charset="UTF-8")
-        meta(name="viewport", content="width=device-width", initial-scale=1.0)
-        title Web Store 
+        meta(name="viewport", content="width=device-width, initial-scale=1.0")
+        title Web Store
         link(rel="stylesheet", href="/css/style.css")
-    body 
-        if demoMode
-            p Demo académica: productos y pedidos simulados, sin cobros ni envíos. No ingreses datos personales. Los cambios de stock son compartidos.
-        block content 
+    body
+        header.site-header
+            .header-inner
+                a.brand(href="/products") Online Store
+                span.header-label Tienda de tecnología
+        main.page
+            if demoMode
+                p.demo-notice Demo académica. Compras simuladas, sin cobros ni envíos. No ingreses datos personales.
+            block content
+        footer.site-footer Proyecto académico · Node.js, Express y MongoDB

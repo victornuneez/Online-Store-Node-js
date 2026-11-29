@@ -2,6 +2,20 @@
 
 Proyecto académico full-stack que simula una tienda online con catálogo, compra de un producto por pedido y panel administrativo. Utiliza dos servidores Express con vistas Pug y una base de datos MongoDB compartida.
 
+## Live Demo
+
+- [Tienda online](https://online-store-demo-ggf9.onrender.com)
+- [Panel administrativo](https://online-store-admin-zk9y.onrender.com/auth/login)
+
+El panel incluye una cuenta pública de prueba (disponible tras desplegar esta actualización):
+
+| Campo | Valor |
+| --- | --- |
+| Email | `demo-admin@example.com` |
+| Password | `DemoAdmin123!` |
+
+Los datos del login se completan automáticamente. Los productos iniciales están protegidos; los visitantes pueden gestionar productos de prueba compartidos y cambiar estados de pedidos ficticios. No usar datos personales. Render puede demorar en despertar.
+
 ## Funcionalidades
 
 - Tienda: consultar productos activos, preparar una compra y registrar pedidos con los datos del comprador.
@@ -156,7 +170,7 @@ Para crear el primer administrador, enviar una petición POST a http://localhost
 
 ## Despliegue en Render (demo)
 
-Se mantienen dos servicios Node.js gratuitos en Oregon: tienda (`Frontend/src`) y panel (`Backend/src`). Ambos utilizan la base independiente `store_demo` de Atlas. Los dos acceden a las colecciones compartidas; no hay una llamada HTTP entre servidores. El panel no publica credenciales administrativas. El catálogo puede inicializarse con tres productos ficticios al establecer `DEMO_SEED=true` en la tienda durante el primer despliegue; después, desactivar esa variable. No se restablece stock existente. El modo demo fija los datos del comprador, no permite pagos ni envíos y protege el registro administrativo mediante código privado. Los enlaces públicos se agregarán tras verificar el despliegue.
+Se mantienen dos servicios Node.js gratuitos en Oregon: tienda (`Frontend/src`) y panel (`Backend/src`). Ambos utilizan la base independiente `store_demo` de Atlas. Los dos acceden a las colecciones compartidas; no hay una llamada HTTP entre servidores. El panel publica solamente una identidad de demostración limitada, habilitada en store_demo con DEMO_MODE=true; las credenciales del administrador privado permanecen protegidas. El catálogo puede inicializarse con tres productos ficticios al establecer `DEMO_SEED=true` en la tienda durante el primer despliegue; después, desactivar esa variable. No se restablece stock existente. El modo demo fija los datos del comprador, no permite pagos ni envíos y protege el registro administrativo mediante código privado. Los enlaces públicos figuran al principio del README.
 
 ## Alcance y limitaciones
 

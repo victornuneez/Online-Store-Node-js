@@ -1,25 +1,26 @@
-extends layout 
+extends layout
 
-block content 
-    .title 
-        h1 Products
-
+block content
+    .title
+        h1 Catálogo
+        p Accesorios para tu escritorio.
     if !products.length
         p No hay productos disponibles.
-    .products-container 
+    .products-container
         each product in products
-            .product 
+            article.product
                 if product.imgURL && product.imgURL !== '/uploads/default-fish.png'
-                    img(src=product.imgURL, alt=product.name)
+                    img(src=product.imgURL, alt=product.name, loading="lazy")
                 else
-                    p Producto sin imagen
-                h3= product.name 
-                p Description: #{product.description}
-                p Price: $#{product.price}
-
-                form(action="/shop-car", method="POST")
-                    input(type="hidden", name="id", value=product._id)
-                    if product.stock >= 1
-                        button(type="submit") Buy Now
-                    else
-                        button(type="button" disabled) Out of stock
+                    .image-placeholder Sin imagen
+                .product-body
+                    h3= product.name
+                    p.muted= product.description
+                    p.price $#{product.price}
+                    p.stock= product.stock >= 1 ? 'Disponible · ' + product.stock + ' unidades' : 'Agotado'
+                    form(action="/shop-car", method="POST")
+                        input(type="hidden", name="id", value=product._id)
+                        if product.stock >= 1
+                            button(type="submit") Comprar
+                        else
+                            button(type="button" disabled) Agotado
