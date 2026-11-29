@@ -62,14 +62,15 @@ const confirmOrder = async (req, res) => {
         // El status ya no lo ponemos porque por default se pone en New
         const newOrder = new Order({ items: [itemInfo], total: itemInfo.subtotal, buyer_name: buyer_name, address: address, email: email, payment_method: payment_method });
 
-        // Guardamos en la DB la orden de compra.
-        await newOrder.save();
+        // Si falla el guardado, devolvemos la unidad reservada al stock.
+        try {
+            await newOrder.save();
+        } catch (error) {
+            await Product.updateOne({ _id: productId }, { $inc: { stock: 1 } });
+            throw error;
+        }
 
-        res.send(
-            `<h1>Gracias por tu compra, ${buyer_name} </h1>
-            <p>Tu pedido lo vamos a enviar a tu direccion en: ${address} </p>
-            <a href="/products">Back to store</a>
-        `);
+        res.render('orderConfirmation', { title: 'Pedido confirmado', buyer_name, address });
 
     } catch (error) {
         console.error('Error al guardar la orden:', error.message);
