@@ -1,7 +1,7 @@
 import dotenv from 'dotenv';
 import express from 'express';
 import productRoutes from './routes/productsRoutes.js';
-import adminRoutes from './routes/adminroutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 import orderRoutes from './routes/ordersRoutes.js';
 import methodoverride from 'method-override';
 import { createSession } from './middleware/session.js';
@@ -12,17 +12,17 @@ import morgan from 'morgan'; // logs de peticiones
 
 
 dotenv.config();
-const PORT = process.env.PORT
+const PORT = process.env.PORT || 3000
 
 const app = express();
-connectDB();
+await connectDB();
 
 // Obtenemos la ruta absoluta de la carpeta donde esta server, sirve para que el servidor pueda acceder a los demas archivos
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Le decimos a express en donde estan las vistas(Carpeta)
-app.set('views', './views');
+app.set('views', path.join(__dirname, 'views'));
 
 // Le decimos que el motor de renderizado es Pug
 app.set('view engine', 'pug');
@@ -50,5 +50,5 @@ app.use('/api/orders', orderRoutes);
 
 
 app.listen(PORT, () => {
-    console.log('Server run on http://localhost:3000')
+    console.log(`Server run on http://localhost:${PORT}`)
 })

@@ -1,9 +1,15 @@
 import Product from "../models/productsCollection.js";
 
+const validProduct = (name, price, stock) => typeof name === 'string' && name.trim() !== '' &&
+    (typeof price === 'number' || (typeof price === 'string' && price.trim() !== '')) && Number.isFinite(Number(price)) && Number(price) >= 0 &&
+    (typeof stock === 'number' || (typeof stock === 'string' && stock.trim() !== '')) && Number.isInteger(Number(stock)) && Number(stock) >= 0;
+const validId = id => typeof id === 'string' && /^[a-fA-F0-9]{24}$/.test(id);
+
 
 const createProduct = async (req, res) => {
     try {
-        const { name, description, price, stock, imgURL } = req.body;
+        const { name, description, price, stock, imgURL } = req.body ?? {};
+        if (!validProduct(name, price, stock)) return res.status(400).send('Nombre, precio o stock invalido');
 
         // Verificamos si ese nombre de producto ya existe en la base de datos.
         const existingProduct = await Product.findOne({ name : name});
@@ -47,6 +53,7 @@ const getProducts = async (req, res) => {
 const getProductById = async (req, res) => {
     try {
         const { id } = req.params;
+        if (!validId(id)) return res.status(400).send('Identificador invalido');
         const product = await Product.findById(id);
 
         // Capturamos el caso de que no exista el producto solicitado
@@ -67,12 +74,14 @@ const getProductById = async (req, res) => {
 const updateProductById = async (req, res) => {
     try {
         const { id } = req.params;
-        const { name, description, price, stock} = req.body;
+        if (!validId(id)) return res.status(400).send('Identificador invalido');
+        const { name, description, price, stock } = req.body ?? {};
+        if (!validProduct(name, price, stock)) return res.status(400).send('Nombre, precio o stock invalido');
         
         const dataToUpdate = { name, description, price, stock}
 
         // MongoDB por defecto te devuelve el documento como estaba antes del cambio con {returnDocument:after} nos devuelve el documento con los cambios.
-        const updatedProduct = await Product.findByIdAndUpdate(id, dataToUpdate, {returnDocument : 'after'})
+        const updatedProduct = await Product.findByIdAndUpdate(id, dataToUpdate, {returnDocument : 'after', runValidators: true})
 
         if (!updatedProduct) {
             return res.status(404).send("Producto no encontrado para actualizar");
@@ -82,6 +91,8 @@ const updateProductById = async (req, res) => {
         res.redirect('/api/products');
     
     } catch (error) {
+        if (error.code === 11000) return res.status(409).send("Ya existe un producto con ese nombre");
+        if (error.name === "ValidationError" || error.name === "CastError") return res.status(400).send("Datos invalidos");
         res.status(500).send("Hubo un error al actualizar" + error.message);
     }
 };
@@ -89,6 +100,7 @@ const updateProductById = async (req, res) => {
 const updateStatusProduct = async (req, res) => {
     try{
         const { id } = req.params;
+        if (!validId(id)) return res.status(400).send('Identificador invalido');
         const product = await Product.findById(id);
 
         if (!product) {
@@ -112,6 +124,7 @@ const updateStatusProduct = async (req, res) => {
 const deleteProductById = async (req, res) => {
     try {
         const { id } = req.params;
+        if (!validId(id)) return res.status(400).send('Identificador invalido');
         const deleteProduct = await Product.findByIdAndDelete(id);
 
         if (!deleteProduct) {
