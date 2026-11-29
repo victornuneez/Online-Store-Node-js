@@ -14,4 +14,7 @@ block content
 
                 form(action="/shop-car", method="POST")
                     input(type="hidden", name="id", value=product._id)
-                    button(type="Submit") Buy Now
+                    if product.stock >= 1
+                        button(type="submit") Buy Now
+                    else
+                        button(type="button" disabled) Out of stock
