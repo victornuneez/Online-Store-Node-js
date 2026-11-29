@@ -17,10 +17,15 @@ const getOrders = async (req, res) => {
 const updateOrderStatus = async (req, res) => {
     try {
         const { id } = req.params;
-        const { status } = req.body;
+        const { status } = req.body ?? {};
+        if (!/^[a-fA-F0-9]{24}$/.test(id)) return res.status(400).send('Identificador invalido');
+        if (!['new', 'preparing', 'on_the_way', 'delivered'].includes(status)) {
+            return res.status(400).send('Estado de pedido invalido');
+        }
 
         // Actualizamos el estado en la base de datos.
-        await Order.findByIdAndUpdate(id, { status: status });
+        const order = await Order.findByIdAndUpdate(id, { status: status }, { runValidators: true });
+        if (!order) return res.status(404).send('Pedido no encontrado');
 
         // Redirigimos al panel para que se vean los cambios.
         res.redirect('/api/orders')
