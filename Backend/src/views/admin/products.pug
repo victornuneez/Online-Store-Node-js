@@ -6,6 +6,9 @@ block content
     if error
         p(style="color: red; font-weight: bold;") #{error}
 
+    if demoVisitor
+        p Los productos iniciales están protegidos. Podés crear, editar y eliminar productos de prueba compartidos (máximo 20). No ingreses datos personales.
+
     //- Definimos el formulario
     form(action="/api/products" method="POST")
 
@@ -32,7 +35,7 @@ block content
             //- Campo para la imagen del producto
         div 
             label(for="imgURL") imgURL: 
-            input(type="text" id="imgURL" name="imgURL" required)
+            input(type="text" id="imgURL" name="imgURL" required=!demoVisitor value=demoVisitor ? "Sin imagen" : undefined readonly=demoVisitor)
 
         //- Boton de enviar.
         button(type="submit") Add Product
@@ -41,7 +44,10 @@ block content
     .products-container
         each product in products
             .product
-                img(src=product.imgURL, alt=product.name)
+                if product.imgURL && product.imgURL !== '/uploads/default-fish.png'
+                    img(src=product.imgURL, alt=product.name)
+                else
+                    p Producto sin imagen
                 h3= product.name
                 p Description: #{product.description}
                 p Price: $#{product.price}
@@ -49,13 +55,13 @@ block content
                 p Status: #{product.is_active ? 'Active' : 'Inactive'}
 
                 form(action=`/api/products/edit/${product._id}` method="GET" style="display:inline")
-                    button(type="submit") Edit
+                    button(type="submit" disabled=demoVisitor && !product.demoEditable) Edit
 
                 form(action=`/api/products/${product._id}?_method=DELETE`, method="POST" style="display:inline")
-                    button(type="submit") Delete
+                    button(type="submit" disabled=demoVisitor && !product.demoEditable) Delete
 
                 form(action=`/api/products/${product._id}/status?_method=PATCH`, method="POST" style="display:inline")
-                    button(type="submit")= product.is_active ? 'Inactive' : 'Active'
+                    button(type="submit" disabled=demoVisitor && !product.demoEditable)= product.is_active ? 'Inactive' : 'Active'
 
     //- Creamos un contenedor para los botones de navegacion
     div.navigation-admin 
