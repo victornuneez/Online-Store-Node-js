@@ -1,40 +1,35 @@
-extends layout 
-
+extends layout
 block content
-    h1 Administration Panel
+    h1 Pedidos
     if demoVisitor
-        p Solo se muestran pedidos ficticios. Los estados son compartidos con otros visitantes.
-    div.contenedor-pedidos 
-        h2 Orders List
-            
-        //- table le pide al navegador hacer una tabla
-        table 
-            thead
-                //- Realiza una fila (table row)
-                tr 
-                    //- th(table header) se ponen en negrita sola
-                    th Client 
-                    th Address
-                    th Total 
-                    th Status
-                    th Payment Method 
-                    th Action
-            tbody 
-                each order in orders
-                    //- Aca iran los pedidos
-                    tr 
-                        td= order.buyer_name  
-                        td= order.address  
-                        td $#{order.total}  
-                        td= order.status
-                        td= order.payment_method  
-                        td 
-                            //- Formulario para cambiar el estado del pedido
-                            form(action=`/api/orders/${order._id}/status?_method=PUT` method="POST")
-                                //- Opciones de estado que se puede elegir
-                                select(name="status")
-                                    option(value="preparing") Preparing
-                                    option(value="on_the_way") On the way
-                                    option(value="delivered") Delivered
-                                    //- Envia la actualizacion de estado.
-                                button(type="submit") Update
+        p.demo-notice Solo se muestran pedidos ficticios. Los estados son compartidos con otros visitantes.
+    .contenedor-pedidos
+        h2 Lista de pedidos
+        if !orders.length
+            p.muted Todavía no hay pedidos.
+        else
+            .table-scroll
+                table
+                    thead
+                        tr
+                            th Cliente
+                            th Dirección
+                            th Total
+                            th Estado
+                            th Pago
+                            th Acción
+                    tbody
+                        each order in orders
+                            tr
+                                td= order.buyer_name
+                                td= order.address
+                                td $#{order.total}
+                                td= order.status
+                                td= order.payment_method
+                                td
+                                    form(action=`/api/orders/${order._id}/status?_method=PUT` method="POST")
+                                        select(name="status" aria-label="Estado del pedido")
+                                            option(value="preparing" selected=order.status === 'preparing') Preparando
+                                            option(value="on_the_way" selected=order.status === 'on_the_way') En camino
+                                            option(value="delivered" selected=order.status === 'delivered') Entregado
+                                        button(type="submit") Actualizar
