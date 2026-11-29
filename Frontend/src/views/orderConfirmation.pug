@@ -1,9 +1,10 @@
 extends layout
-
 block content
-    h1 Gracias por tu compra, #{buyer_name}
-    if demoMode
-        p Pedido de prueba registrado. No se realizará ningún cobro ni envío.
-    else
-        p Tu pedido lo vamos a enviar a tu dirección en: #{address}
-    a(href='/products') Back to store
+    section.confirmation
+        h1 Pedido confirmado
+        p Gracias por tu compra, #{buyer_name}.
+        if demoMode
+            p Pedido de prueba registrado. No se realizará ningún cobro ni envío.
+        else
+            p Tu pedido lo vamos a enviar a tu dirección en: #{address}
+        a.button-link(href="/products") Volver al catálogo
