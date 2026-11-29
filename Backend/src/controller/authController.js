@@ -14,6 +14,10 @@ const register = async (req, res) => {
             return res.status(400).json({ message: 'Datos de registro requeridos' });
         }
 
+        if (process.env.DEMO_MODE === 'true' && (typeof code !== 'string' || code !== ADMIN_CODE || !/^[a-z0-9._+-]+@example\.com$/i.test(email) || username.length > 60 || email.length > 120 || password.length < 6 || Buffer.byteLength(password, 'utf8') > 72)) {
+            return res.status(403).json({ message: 'El registro administrativo de la demo requiere un código privado y credenciales ficticias.' });
+        }
+
         // Por defecto el role es user
         let role = 'user';
         // Buscamos en base de datos si ya existe un usuario con el rol del admin
@@ -73,7 +77,7 @@ const login = async (req, res) => {
         });
         
     } catch (error) {
-        res.status(500).render('admin/login', { error: error.message });
+        res.status(500).render('admin/login', { error: 'Error interno del servidor' });
     }
 };
 
