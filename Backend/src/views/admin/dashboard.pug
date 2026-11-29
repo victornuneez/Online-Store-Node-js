@@ -2,6 +2,8 @@ extends layout
 
 block content
     h1 Administration Panel
+    if demoVisitor
+        p Solo se muestran pedidos ficticios. Los estados son compartidos con otros visitantes.
     div.contenedor-pedidos 
         h2 Orders List
             
